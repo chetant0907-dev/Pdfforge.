@@ -1,0 +1,1142 @@
+# dependencies
+/node_modules
+/frontend/node_modules
+/backend/__pycache__
+/backend/.venv
+
+# build outputs
+/frontend/.next
+/backend/dist
+
+# environment variables
+.env
+.env.local
+.env.production
+
+# logs
+*.log
+
+# OS
+.DS_Store
+Thumbs.db
+# PDFForge
+
+A full-featured PDF editor like Sejda + Adobe Acrobat online. Built with Next.js 15, FastAPI, and Supabase.
+
+## Features
+- Rich text editing, annotations, page management, watermarks, OCR, redaction
+- Convert to/from Word, Excel, PowerPoint, images, etc.
+- Digital and electronic signatures, password protection
+- Form filling and creation
+- Merge, split, compress, repair, Bates numbering
+- Real‑time collaboration, sharing, version history
+- Freemium with Stripe payments
+- Fully responsive, dark mode, multi‑language
+
+## Tech Stack
+- **Frontend**: Next.js 15 (App Router), React 19, TypeScript, Tailwind, shadcn/ui, Zustand, TanStack Query
+- **Backend**: FastAPI, PyMuPDF, pdf2image, Tesseract, pdf-lib (via bridge)
+- **Database**: Supabase (PostgreSQL + Auth + Storage)
+- **Queue**: BullMQ + Redis
+- **Deployment**: Vercel (frontend), Railway (backend)
+
+## Setup
+1. Clone the repository.
+2. Install frontend dependencies:
+   ```bash
+   cd frontend && npm install
+   cd backend && python -m venv .venv && source .venv/bin/activate && pip install -r requirements.txt
+   
+### `package.json` (root, for monorepo)
+```json
+{
+  "name": "pdfeditor",
+  "private": true,
+  "workspaces": [
+    "frontend",
+    "backend"
+  ],
+  "scripts": {
+    "dev": "concurrently \"npm run dev:frontend\" \"npm run dev:backend\"",
+    "dev:frontend": "cd frontend && npm run dev",
+    "dev:backend": "cd backend && uvicorn main:app --reload"
+  },
+  "devDependencies": {
+    "concurrently": "^8.2.2"
+  }
+}
+{
+  "name": "pdfforge-frontend",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "next lint"
+  },
+  "dependencies": {
+    "@hookform/resolvers": "^3.3.2",
+    "@radix-ui/react-dialog": "^1.0.5",
+    "@radix-ui/react-dropdown-menu": "^2.0.6",
+    "@radix-ui/react-label": "^2.0.2",
+    "@radix-ui/react-popover": "^1.0.7",
+    "@radix-ui/react-select": "^2.0.0",
+    "@radix-ui/react-slot": "^1.0.2",
+    "@radix-ui/react-switch": "^1.0.3",
+    "@radix-ui/react-tabs": "^1.0.4",
+    "@radix-ui/react-toast": "^1.1.5",
+    "@supabase/ssr": "^0.4.0",
+    "@supabase/supabase-js": "^2.39.0",
+    "@tanstack/react-query": "^5.28.4",
+    "@types/fabric": "^5.3.7",
+    "class-variance-authority": "^0.7.0",
+    "clsx": "^2.1.0",
+    "fabric": "^5.3.0",
+    "lucide-react": "^0.344.0",
+    "next": "15.0.0",
+    "next-intl": "^3.14.0",
+    "pdfjs-dist": "^4.0.379",
+    "react": "^19.0.0-rc",
+    "react-dom": "^19.0.0-rc",
+    "react-hook-form": "^7.51.3",
+    "react-hot-toast": "^2.4.1",
+    "tailwind-merge": "^2.2.1",
+    "tailwindcss-animate": "^1.0.7",
+    "uuid": "^9.0.1",
+    "zod": "^3.22.4",
+    "zustand": "^4.5.2"
+  },
+  "devDependencies": {
+    "@types/node": "^20",
+    "@types/react": "^18",
+    "@types/react-dom": "^18",
+    "@types/uuid": "^9.0.8",
+    "autoprefixer": "^10.4.18",
+    "eslint": "^8",
+    "eslint-config-next": "15.0.0",
+    "postcss": "^8",
+    "tailwindcss": "^3.4.1",
+    "typescript": "^5"
+  }
+}
+{
+  "compilerOptions": {
+    "target": "es5",
+    "lib": ["dom", "dom.iterable", "esnext"],
+    "allowJs": true,
+    "skipLibCheck": true,
+    "strict": true,
+    "forceConsistentCasingInFileNames": true,
+    "noEmit": true,
+    "esModuleInterop": true,
+    "module": "esnext",
+    "moduleResolution": "bundler",
+    "resolveJsonModule": true,
+    "isolatedModules": true,
+    "jsx": "preserve",
+    "incremental": true,
+    "plugins": [
+      {
+        "name": "next"
+      }
+    ],
+    "paths": {
+      "@/*": ["./*"]
+    }
+  },
+  "include": ["next-env.d.ts", "**/*.ts", "**/*.tsx", ".next/types/**/*.ts"],
+  "exclude": ["node_modules"]
+}
+/** @type {import('tailwindcss').Config} */
+module.exports = {
+  darkMode: ["class"],
+  content: [
+    './pages/**/*.{ts,tsx}',
+    './components/**/*.{ts,tsx}',
+    './app/**/*.{ts,tsx}',
+    './src/**/*.{ts,tsx}',
+  ],
+  theme: {
+    container: {
+      center: true,
+      padding: "2rem",
+      screens: {
+        "2xl": "1400px",
+      },
+    },
+    extend: {
+      colors: {
+        border: "hsl(var(--border))",
+        input: "hsl(var(--input))",
+        ring: "hsl(var(--ring))",
+        background: "hsl(var(--background))",
+        foreground: "hsl(var(--foreground))",
+        primary: {
+          DEFAULT: "hsl(var(--primary))",
+          foreground: "hsl(var(--primary-foreground))",
+        },
+        secondary: {
+          DEFAULT: "hsl(var(--secondary))",
+          foreground: "hsl(var(--secondary-foreground))",
+        },
+        destructive: {
+          DEFAULT: "hsl(var(--destructive))",
+          foreground: "hsl(var(--destructive-foreground))",
+        },
+        muted: {
+          DEFAULT: "hsl(var(--muted))",
+          foreground: "hsl(var(--muted-foreground))",
+        },
+        accent: {
+          DEFAULT: "hsl(var(--accent))",
+          foreground: "hsl(var(--accent-foreground))",
+        },
+        popover: {
+          DEFAULT: "hsl(var(--popover))",
+          foreground: "hsl(var(--popover-foreground))",
+        },
+        card: {
+          DEFAULT: "hsl(var(--card))",
+          foreground: "hsl(var(--card-foreground))",
+        },
+      },
+      borderRadius: {
+        lg: "var(--radius)",
+        md: "calc(var(--radius) - 2px)",
+        sm: "calc(var(--radius) - 4px)",
+      },
+      keyframes: {
+        "accordion-down": {
+          from: { height: 0 },
+          to: { height: "var(--radix-accordion-content-height)" },
+        },
+        "accordion-up": {
+          from: { height: "var(--radix-accordion-content-height)" },
+          to: { height: 0 },
+        },
+      },
+      animation: {
+        "accordion-down": "accordion-down 0.2s ease-out",
+        "accordion-up": "accordion-up 0.2s ease-out",
+      },
+    },
+  },
+  plugins: [require("tailwindcss-animate")],
+}
+/** @type {import('next').NextConfig} */
+const nextConfig = {
+  reactStrictMode: true,
+  images: {
+    domains: ['your-supabase-project.supabase.co'],
+  },
+  experimental: {
+    serverActions: true,
+  },
+}
+
+module.exports = nextConfig
+module.exports = {
+  plugins: {
+    tailwindcss: {},
+    autoprefixer: {},
+  },
+}
+import type { Metadata } from 'next'
+import { Inter } from 'next/font/google'
+import './globals.css'
+import { Providers } from '@/components/providers'
+import { Toaster } from '@/components/ui/toaster'
+
+const inter = Inter({ subsets: ['latin'] })
+
+export const metadata: Metadata = {
+  title: 'PDFForge',
+  description: 'Edit PDFs like a pro',
+}
+
+export default function RootLayout({
+  children,
+}: {
+  children: React.ReactNode
+}) {
+  return (
+    <html lang="en" suppressHydrationWarning>
+      <body className={inter.className}>
+        <Providers>
+          {children}
+          <Toaster />
+        </Providers>
+      </body>
+    </html>
+  )
+}
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 0 0% 100%;
+    --foreground: 222.2 84% 4.9%;
+
+    --card: 0 0% 100%;
+    --card-foreground: 222.2 84% 4.9%;
+
+    --popover: 0 0% 100%;
+    --popover-foreground: 222.2 84% 4.9%;
+
+    --primary: 222.2 47.4% 11.2%;
+    --primary-foreground: 210 40% 98%;
+
+    --secondary: 210 40% 96.1%;
+    --secondary-foreground: 222.2 47.4% 11.2%;
+
+    --muted: 210 40% 96.1%;
+    --muted-foreground: 215.4 16.3% 46.9%;
+
+    --accent: 210 40% 96.1%;
+    --accent-foreground: 222.2 47.4% 11.2%;
+
+    --destructive: 0 84.2% 60.2%;
+    --destructive-foreground: 210 40% 98%;
+
+    --border: 214.3 31.8% 91.4%;
+    --input: 214.3 31.8% 91.4%;
+    --ring: 222.2 84% 4.9%;
+
+    --radius: 0.5rem;
+  }
+
+  .dark {
+    --background: 222.2 84% 4.9%;
+    --foreground: 210 40% 98%;
+
+    --card: 222.2 84% 4.9%;
+    --card-foreground: 210 40% 98%;
+
+    --popover: 222.2 84% 4.9%;
+    --popover-foreground: 210 40% 98%;
+
+    --primary: 210 40% 98%;
+    --primary-foreground: 222.2 47.4% 11.2%;
+
+    --secondary: 217.2 32.6% 17.5%;
+    --secondary-foreground: 210 40% 98%;
+
+    --muted: 217.2 32.6% 17.5%;
+    --muted-foreground: 215 20.2% 65.1%;
+
+    --accent: 217.2 32.6% 17.5%;
+    --accent-foreground: 210 40% 98%;
+
+    --destructive: 0 62.8% 30.6%;
+    --destructive-foreground: 210 40% 98%;
+
+    --border: 217.2 32.6% 17.5%;
+    --input: 217.2 32.6% 17.5%;
+    --ring: 212.7 26.8% 83.9%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+}
+'use client'
+
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { ThemeProvider } from 'next-themes'
+import { useState } from 'react'
+
+export function Providers({ children }: { children: React.ReactNode }) {
+  const [queryClient] = useState(() => new QueryClient())
+
+  return (
+    <QueryClientProvider client={queryClient}>
+      <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
+        {children}
+      </ThemeProvider>
+    </QueryClientProvider>
+  )
+}
+import { redirect } from 'next/navigation'
+import { createClient } from '@/utils/supabase/server'
+
+export default async function Home() {
+  const supabase = createClient()
+  const { data: { user } } = await supabase.auth.getUser()
+
+  if (user) {
+    redirect('/dashboard')
+  } else {
+    redirect('/auth')
+  }
+}
+'use client'
+
+import { createClient } from '@/utils/supabase/client'
+import { Button } from '@/components/ui/button'
+import { useState } from 'react'
+import { useRouter } from 'next/navigation'
+
+export default function AuthPage() {
+  const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
+  const [loading, setLoading] = useState(false)
+  const router = useRouter()
+  const supabase = createClient()
+
+  const handleSignUp = async () => {
+    setLoading(true)
+    const { error } = await supabase.auth.signUp({ email, password })
+    if (error) alert(error.message)
+    else router.push('/dashboard')
+    setLoading(false)
+  }
+
+  const handleSignIn = async () => {
+    setLoading(true)
+    const { error } = await supabase.auth.signInWithPassword({ email, password })
+    if (error) alert(error.message)
+    else router.push('/dashboard')
+    setLoading(false)
+  }
+
+  const handleGoogle = async () => {
+    await supabase.auth.signInWithOAuth({ provider: 'google' })
+  }
+
+  const handleGitHub = async () => {
+    await supabase.auth.signInWithOAuth({ provider: 'github' })
+  }
+
+  return (
+    <div className="flex min-h-screen items-center justify-center">
+      <div className="w-full max-w-md space-y-4 rounded-lg border p-6 shadow-lg">
+        <h1 className="text-2xl font-bold">PDFForge</h1>
+        <input
+          type="email"
+          placeholder="Email"
+          className="w-full rounded border p-2"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+        />
+        <input
+          type="password"
+          placeholder="Password"
+          className="w-full rounded border p-2"
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+        />
+        <div className="flex gap-2">
+          <Button onClick={handleSignIn} disabled={loading} className="flex-1">
+            Sign In
+          </Button>
+          <Button onClick={handleSignUp} disabled={loading} variant="outline" className="flex-1">
+            Sign Up
+          </Button>
+        </div>
+        <div className="flex gap-2">
+          <Button onClick={handleGoogle} variant="secondary" className="flex-1">
+            Google
+          </Button>
+          <Button onClick={handleGitHub} variant="secondary" className="flex-1">
+            GitHub
+          </Button>
+        </div>
+      </div>
+    </div>
+  )
+}
+import { createBrowserClient } from '@supabase/ssr'
+
+export function createClient() {
+  return createBrowserClient(
+    process.env.NEXT_PUBLIC_SUPABASE_URL!,
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
+  )
+}
+import { createServerClient } from '@supabase/ssr'
+import { cookies } from 'next/headers'
+
+export function createClient() {
+  const cookieStore = cookies()
+
+  return createServerClient(
+    process.env.NEXT_PUBLIC_SUPABASE_URL!,
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
+    {
+      cookies: {
+        get(name: string) {
+          return cookieStore.get(name)?.value
+        },
+        set(name: string, value: string, options: any) {
+          cookieStore.set({ name, value, ...options })
+        },
+        remove(name: string, options: any) {
+          cookieStore.set({ name, value: '', ...options })
+        },
+      },
+    }
+  )
+}
+import { createClient } from '@/utils/supabase/server'
+import { redirect } from 'next/navigation'
+import { Button } from '@/components/ui/button'
+import Link from 'next/link'
+import { UploadButton } from '@/components/upload-button'
+
+export default async function Dashboard() {
+  const supabase = createClient()
+  const { data: { user } } = await supabase.auth.getUser()
+
+  if (!user) redirect('/auth')
+
+  const { data: files } = await supabase
+    .from('files')
+    .select('*')
+    .eq('user_id', user.id)
+    .order('created_at', { ascending: false })
+
+  return (
+    <div className="container mx-auto p-4">
+      <h1 className="text-2xl font-bold mb-4">My PDFs</h1>
+      <UploadButton />
+      <div className="grid gap-4 mt-4">
+        {files?.map((file) => (
+          <div key={file.id} className="flex items-center justify-between border p-3 rounded">
+            <span>{file.name}</span>
+            <Link href={`/editor/${file.id}`}>
+              <Button variant="outline">Edit</Button>
+            </Link>
+          </div>
+        ))}
+      </div>
+    </div>
+  )
+}
+'use client'
+
+import { useRef } from 'react'
+import { Button } from './ui/button'
+import { createClient } from '@/utils/supabase/client'
+import { useRouter } from 'next/navigation'
+
+export function UploadButton() {
+  const inputRef = useRef<HTMLInputElement>(null)
+  const router = useRouter()
+  const supabase = createClient()
+
+  const handleUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0]
+    if (!file) return
+
+    const { data: { user } } = await supabase.auth.getUser()
+    if (!user) return
+
+    const fileName = `${user.id}/${Date.now()}_${file.name}`
+    const { data, error } = await supabase.storage
+      .from('pdfs')
+      .upload(fileName, file)
+
+    if (error) {
+      console.error(error)
+      return
+    }
+
+    const { error: dbError } = await supabase
+      .from('files')
+      .insert({
+        name: file.name,
+        user_id: user.id,
+        storage_path: data.path,
+      })
+
+    if (dbError) {
+      console.error(dbError)
+    } else {
+      router.refresh()
+    }
+  }
+
+  return (
+    <>
+      <input
+        type="file"
+        accept="application/pdf"
+        ref={inputRef}
+        onChange={handleUpload}
+        style={{ display: 'none' }}
+      />
+      <Button onClick={() => inputRef.current?.click()}>Upload PDF</Button>
+    </>
+  )
+}
+import { PDFEditor } from '@/components/editor/pdf-editor'
+import { createClient } from '@/utils/supabase/server'
+import { notFound } from 'next/navigation'
+
+export default async function EditorPage({ params }: { params: { id: string } }) {
+  const supabase = createClient()
+  const { data: file } = await supabase
+    .from('files')
+    .select('*')
+    .eq('id', params.id)
+    .single()
+
+  if (!file) notFound()
+
+  const { data: urlData } = await supabase.storage
+    .from('pdfs')
+    .createSignedUrl(file.storage_path, 3600)
+
+  if (!urlData) notFound()
+
+  return <PDFEditor fileId={file.id} pdfUrl={urlData.signedUrl} />
+}
+'use client'
+
+import { useEffect, useRef, useState } from 'react'
+import * as pdfjsLib from 'pdfjs-dist'
+import { fabric } from 'fabric'
+import { useEditorStore } from '@/store/editor'
+import { Toolbar } from './toolbar'
+import { Canvas } from './canvas'
+
+pdfjsLib.GlobalWorkerOptions.workerSrc = `//cdnjs.cloudflare.com/ajax/libs/pdf.js/${pdfjsLib.version}/pdf.worker.min.js`
+
+export function PDFEditor({ fileId, pdfUrl }: { fileId: string; pdfUrl: string }) {
+  const canvasRef = useRef<HTMLCanvasElement>(null)
+  const fabricCanvasRef = useRef<fabric.Canvas | null>(null)
+  const [currentPage, setCurrentPage] = useState(1)
+  const [numPages, setNumPages] = useState(0)
+  const [loading, setLoading] = useState(true)
+
+  useEffect(() => {
+    const loadPDF = async () => {
+      const loadingTask = pdfjsLib.getDocument(pdfUrl)
+      const pdf = await loadingTask.promise
+      setNumPages(pdf.numPages)
+
+      const page = await pdf.getPage(currentPage)
+      const viewport = page.getViewport({ scale: 1.5 })
+      const canvas = canvasRef.current!
+      const context = canvas.getContext('2d')!
+      canvas.width = viewport.width
+      canvas.height = viewport.height
+
+      const renderContext = {
+        canvasContext: context,
+        viewport: viewport,
+      }
+      await page.render(renderContext).promise
+
+      // Initialize fabric canvas on top of PDF
+      fabricCanvasRef.current = new fabric.Canvas(canvas, {
+        preserveObjectStacking: true,
+      })
+      setLoading(false)
+    }
+
+    loadPDF()
+  }, [pdfUrl, currentPage])
+
+  return (
+    <div className="flex h-screen">
+      <Toolbar fabricCanvas={fabricCanvasRef.current} fileId={fileId} />
+      <div className="flex-1 overflow-auto p-4">
+        <canvas ref={canvasRef} className="shadow-lg" />
+      </div>
+    </div>
+  )
+}
+'use client'
+
+import { Button } from '@/components/ui/button'
+import { useEditorStore } from '@/store/editor'
+import { fabric } from 'fabric'
+import { 
+  Type, 
+  MousePointer, 
+  Square, 
+  Circle, 
+  Highlighter,
+  Trash2,
+  Undo,
+  Redo
+} from 'lucide-react'
+
+export function Toolbar({ fabricCanvas, fileId }: { fabricCanvas: fabric.Canvas | null; fileId: string }) {
+  const { setMode, mode, addHistory, undo, redo } = useEditorStore()
+
+  const handleAddText = () => {
+    if (!fabricCanvas) return
+    const text = new fabric.IText('Edit text', {
+      left: 100,
+      top: 100,
+      fontSize: 20,
+      fill: '#000000',
+    })
+    fabricCanvas.add(text)
+    fabricCanvas.renderAll()
+    addHistory(fabricCanvas.toJSON())
+  }
+
+  const handleAddRect = () => {
+    if (!fabricCanvas) return
+    const rect = new fabric.Rect({
+      left: 100,
+      top: 100,
+      width: 100,
+      height: 100,
+      fill: 'transparent',
+      stroke: '#000000',
+      strokeWidth: 2,
+    })
+    fabricCanvas.add(rect)
+    fabricCanvas.renderAll()
+    addHistory(fabricCanvas.toJSON())
+  }
+
+  const handleAddCircle = () => {
+    if (!fabricCanvas) return
+    const circle = new fabric.Circle({
+      left: 100,
+      top: 100,
+      radius: 50,
+      fill: 'transparent',
+      stroke: '#000000',
+      strokeWidth: 2,
+    })
+    fabricCanvas.add(circle)
+    fabricCanvas.renderAll()
+    addHistory(fabricCanvas.toJSON())
+  }
+
+  const handleUndo = () => {
+    if (!fabricCanvas) return
+    const state = undo()
+    if (state) fabricCanvas.loadFromJSON(state, () => fabricCanvas.renderAll())
+  }
+
+  const handleRedo = () => {
+    if (!fabricCanvas) return
+    const state = redo()
+    if (state) fabricCanvas.loadFromJSON(state, () => fabricCanvas.renderAll())
+  }
+
+  return (
+    <div className="w-64 border-r p-4 space-y-2">
+      <div className="space-y-2">
+        <Button
+          variant={mode === 'select' ? 'default' : 'outline'}
+          onClick={() => setMode('select')}
+          className="w-full justify-start"
+        >
+          <MousePointer className="mr-2 h-4 w-4" /> Select
+        </Button>
+        <Button
+          variant={mode === 'text' ? 'default' : 'outline'}
+          onClick={handleAddText}
+          className="w-full justify-start"
+        >
+          <Type className="mr-2 h-4 w-4" /> Add Text
+        </Button>
+        <Button
+          variant={mode === 'rect' ? 'default' : 'outline'}
+          onClick={handleAddRect}
+          className="w-full justify-start"
+        >
+          <Square className="mr-2 h-4 w-4" /> Rectangle
+        </Button>
+        <Button
+          variant={mode === 'circle' ? 'default' : 'outline'}
+          onClick={handleAddCircle}
+          className="w-full justify-start"
+        >
+          <Circle className="mr-2 h-4 w-4" /> Circle
+        </Button>
+        <Button
+          variant="outline"
+          onClick={() => {}}
+          className="w-full justify-start"
+        >
+          <Highlighter className="mr-2 h-4 w-4" /> Highlight
+        </Button>
+      </div>
+      <hr />
+      <div className="space-y-2">
+        <Button variant="outline" onClick={handleUndo} className="w-full justify-start">
+          <Undo className="mr-2 h-4 w-4" /> Undo
+        </Button>
+        <Button variant="outline" onClick={handleRedo} className="w-full justify-start">
+          <Redo className="mr-2 h-4 w-4" /> Redo
+        </Button>
+        <Button variant="destructive" onClick={() => {}} className="w-full justify-start">
+          <Trash2 className="mr-2 h-4 w-4" /> Delete
+        </Button>
+      </div>
+    </div>
+  )
+}
+import { create } from 'zustand'
+
+interface EditorState {
+  mode: 'select' | 'text' | 'rect' | 'circle' | 'highlight'
+  history: any[]
+  historyIndex: number
+  setMode: (mode: EditorState['mode']) => void
+  addHistory: (state: any) => void
+  undo: () => any
+  redo: () => any
+}
+
+export const useEditorStore = create<EditorState>((set, get) => ({
+  mode: 'select',
+  history: [],
+  historyIndex: -1,
+  setMode: (mode) => set({ mode }),
+  addHistory: (state) => {
+    const { history, historyIndex } = get()
+    const newHistory = history.slice(0, historyIndex + 1)
+    newHistory.push(state)
+    set({ history: newHistory, historyIndex: newHistory.length - 1 })
+  },
+  undo: () => {
+    const { history, historyIndex } = get()
+    if (historyIndex > 0) {
+      set({ historyIndex: historyIndex - 1 })
+      return history[historyIndex - 1]
+    }
+    return null
+  },
+  redo: () => {
+    const { history, historyIndex } = get()
+    if (historyIndex < history.length - 1) {
+      set({ historyIndex: historyIndex + 1 })
+      return history[historyIndex + 1]
+    }
+    return null
+  },
+}))
+import * as React from "react"
+import { Slot } from "@radix-ui/react-slot"
+import { cva, type VariantProps } from "class-variance-authority"
+import { cn } from "@/lib/utils"
+
+const buttonVariants = cva(
+  "inline-flex items-center justify-center whitespace-nowrap rounded-md text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50",
+  {
+    variants: {
+      variant: {
+        default: "bg-primary text-primary-foreground hover:bg-primary/90",
+        destructive:
+          "bg-destructive text-destructive-foreground hover:bg-destructive/90",
+        outline:
+          "border border-input bg-background hover:bg-accent hover:text-accent-foreground",
+        secondary:
+          "bg-secondary text-secondary-foreground hover:bg-secondary/80",
+        ghost: "hover:bg-accent hover:text-accent-foreground",
+        link: "text-primary underline-offset-4 hover:underline",
+      },
+      size: {
+        default: "h-10 px-4 py-2",
+        sm: "h-9 rounded-md px-3",
+        lg: "h-11 rounded-md px-8",
+        icon: "h-10 w-10",
+      },
+    },
+    defaultVariants: {
+      variant: "default",
+      size: "default",
+    },
+  }
+)
+
+export interface ButtonProps
+  extends React.ButtonHTMLAttributes<HTMLButtonElement>,
+    VariantProps<typeof buttonVariants> {
+  asChild?: boolean
+}
+
+const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
+  ({ className, variant, size, asChild = false, ...props }, ref) => {
+    const Comp = asChild ? Slot : "button"
+    return (
+      <Comp
+        className={cn(buttonVariants({ variant, size, className }))}
+        ref={ref}
+        {...props}
+      />
+    )
+  }
+)
+Button.displayName = "Button"
+
+export { Button, buttonVariants }
+import { type ClassValue, clsx } from "clsx"
+import { twMerge } from "tailwind-merge"
+
+export function cn(...inputs: ClassValue[]) {
+  return twMerge(clsx(inputs))
+}
+"use client"
+
+import {
+  Toast,
+  ToastClose,
+  ToastDescription,
+  ToastProvider,
+  ToastTitle,
+  ToastViewport,
+} from "@/components/ui/toast"
+import { useToast } from "@/components/ui/use-toast"
+
+export function Toaster() {
+  const { toasts } = useToast()
+
+  return (
+    <ToastProvider>
+      {toasts.map(function ({ id, title, description, action, ...props }) {
+        return (
+          <Toast key={id} {...props}>
+            <div className="grid gap-1">
+              {title && <ToastTitle>{title}</ToastTitle>}
+              {description && (
+                <ToastDescription>{description}</ToastDescription>
+              )}
+            </div>
+            {action}
+            <ToastClose />
+          </Toast>
+        )
+      })}
+      <ToastViewport />
+    </ToastProvider>
+  )
+}
+fastapi==0.104.1
+uvicorn[standard]==0.24.0
+python-multipart==0.0.6
+pymupdf==1.23.8
+pdf2image==1.16.3
+pytesseract==0.3.10
+Pillow==10.1.0
+python-dotenv==1.0.0
+supabase==2.0.4
+redis==5.0.1
+rq==1.15.1
+cryptography==41.0.7
+boto3==1.28.66
+stripe==7.11.0
+email-validator==2.1.0
+python-jose[cryptography]==3.3.0
+passlib[bcrypt]==1.7.4
+from fastapi import FastAPI, Depends, HTTPException, UploadFile, File, Form
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse
+import os
+from dotenv import load_dotenv
+from supabase import create_client, Client
+import uuid
+import shutil
+import fitz  # PyMuPDF
+from PIL import Image
+import pytesseract
+import pdf2image
+import stripe
+from typing import Optional
+import redis
+from rq import Queue
+
+load_dotenv()
+
+app = FastAPI(title="PDFForge API")
+
+# CORS
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["http://localhost:3000"],  # frontend URL
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+# Supabase
+supabase: Client = create_client(
+    os.getenv("SUPABASE_URL"),
+    os.getenv("SUPABASE_SERVICE_KEY")
+)
+
+# Redis queue
+redis_conn = redis.from_url(os.getenv("REDIS_URL"))
+queue = Queue("pdf", connection=redis_conn)
+
+# Stripe
+stripe.api_key = os.getenv("STRIPE_SECRET_KEY")
+
+# Temporary file storage
+UPLOAD_DIR = "uploads"
+os.makedirs(UPLOAD_DIR, exist_ok=True)
+
+@app.get("/health")
+async def health():
+    return {"status": "ok"}
+
+@app.post("/api/upload")
+async def upload_pdf(file: UploadFile = File(...), user_id: str = Form(...)):
+    """Upload PDF to Supabase Storage and create file record."""
+    file_ext = file.filename.split(".")[-1]
+    if file_ext.lower() != "pdf":
+        raise HTTPException(400, "Only PDF files allowed")
+
+    file_content = await file.read()
+    storage_path = f"{user_id}/{uuid.uuid4()}.pdf"
+
+    res = supabase.storage.from_("pdfs").upload(storage_path, file_content)
+    if not res:
+        raise HTTPException(500, "Upload failed")
+
+    # Create file record
+    file_data = {
+        "name": file.filename,
+        "user_id": user_id,
+        "storage_path": storage_path,
+    }
+    result = supabase.table("files").insert(file_data).execute()
+    return result.data[0]
+
+@app.post("/api/convert/ocr")
+async def ocr_pdf(file_id: str = Form(...)):
+    """OCR a PDF (async via queue)."""
+    # Get file record
+    file = supabase.table("files").select("*").eq("id", file_id).single().execute()
+    if not file.data:
+        raise HTTPException(404, "File not found")
+
+    # Queue job
+    job = queue.enqueue("backend.tasks.ocr_task", file_id)
+    return {"job_id": job.id, "status": "queued"}
+
+@app.get("/api/convert/ocr/status/{job_id}")
+async def ocr_status(job_id: str):
+    """Check OCR job status."""
+    job = queue.fetch_job(job_id)
+    if not job:
+        raise HTTPException(404, "Job not found")
+    return {"status": job.get_status(), "result": job.result if job.is_finished else None}
+
+@app.post("/api/convert/pdf-to-image")
+async def pdf_to_image(file_id: str = Form(...), dpi: int = 150):
+    """Convert PDF to images (JPEG/PNG)."""
+    # Implementation would use pdf2image and return signed URLs
+    pass
+
+@app.post("/api/edit/add-watermark")
+async def add_watermark(file_id: str = Form(...), text: str = Form(...), opacity: float = Form(...)):
+    """Add text watermark to PDF."""
+    # Implementation uses PyMuPDF
+    pass
+
+@app.post("/api/security/encrypt")
+async def encrypt_pdf(file_id: str = Form(...), password: str = Form(...)):
+    """Encrypt PDF with password."""
+    pass
+
+# ... other endpoints for all features would follow similar patterns
+import os
+import tempfile
+from supabase import create_client
+from dotenv import load_dotenv
+import fitz
+import pytesseract
+import pdf2image
+
+load_dotenv()
+
+supabase = create_client(os.getenv("SUPABASE_URL"), os.getenv("SUPABASE_SERVICE_KEY"))
+
+def ocr_task(file_id: str):
+    """Background task to OCR a PDF."""
+    file_record = supabase.table("files").select("*").eq("id", file_id).single().execute()
+    file_data = file_record.data
+    storage_path = file_data["storage_path"]
+
+    # Download PDF from Supabase
+    pdf_bytes = supabase.storage.from_("pdfs").download(storage_path)
+
+    with tempfile.NamedTemporaryFile(suffix=".pdf", delete=False) as tmp_pdf:
+        tmp_pdf.write(pdf_bytes)
+        tmp_pdf_path = tmp_pdf.name
+
+    # Convert PDF to images
+    images = pdf2image.convert_from_path(tmp_pdf_path)
+
+    # OCR each page
+    ocr_text = []
+    for img in images:
+        text = pytesseract.image_to_string(img)
+        ocr_text.append(text)
+
+    # Save OCR result to database (or as a new file)
+    # For simplicity, we just return the text
+    return "\n".join(ocr_text)
+    from pydantic_settings import BaseSettings
+
+class Settings(BaseSettings):
+    SUPABASE_URL: str
+    SUPABASE_SERVICE_KEY: str
+    REDIS_URL: str
+    STRIPE_SECRET_KEY: str
+    STRIPE_WEBHOOK_SECRET: str
+
+    class Config:
+        env_file = ".env"
+
+settings = Settings()
+-- Create files table
+CREATE TABLE files (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  user_id UUID NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
+  name TEXT NOT NULL,
+  storage_path TEXT NOT NULL,
+  created_at TIMESTAMPTZ DEFAULT now(),
+  updated_at TIMESTAMPTZ DEFAULT now()
+);
+
+-- Create ocr_results table (optional)
+CREATE TABLE ocr_results (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  file_id UUID NOT NULL REFERENCES files(id) ON DELETE CASCADE,
+  page_number INTEGER,
+  text TEXT,
+  created_at TIMESTAMPTZ DEFAULT now()
+);
+
+-- Enable Row Level Security
+ALTER TABLE files ENABLE ROW LEVEL SECURITY;
+
+-- Policies
+CREATE POLICY "Users can view their own files" ON files
+  FOR SELECT USING (auth.uid() = user_id);
+
+CREATE POLICY "Users can insert their own files" ON files
+  FOR INSERT WITH CHECK (auth.uid() = user_id);
+
+CREATE POLICY "Users can update their own files" ON files
+  FOR UPDATE USING (auth.uid() = user_id);
+
+CREATE POLICY "Users can delete their own files" ON files
+  FOR DELETE USING (auth.uid() = user_id);
+  NEXT_PUBLIC_SUPABASE_URL=https://your-project.supabase.co
+NEXT_PUBLIC_SUPABASE_ANON_KEY=your-anon-key
+SUPABASE_URL=https://your-project.supabase.co
+SUPABASE_SERVICE_KEY=your-service-role-key
+REDIS_URL=redis://localhost:6379
+STRIPE_SECRET_KEY=sk_test_...
+STRIPE_WEBHOOK_SECRET=whsec_...
